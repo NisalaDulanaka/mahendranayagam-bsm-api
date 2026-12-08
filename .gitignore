@@ -12,6 +12,9 @@ cdk.out/
 *.js
 !jest.config.js
 
+# Node (CDK CLI, installed locally in infra/)
+node_modules/
+
 # Env / secrets
 .env
 .env.*
