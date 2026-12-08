@@ -1,0 +1,17 @@
+{
+  "app": "python app.py",
+  "context": {
+    "stage": "dev"
+  },
+  "watch": {
+    "include": ["**"],
+    "exclude": [
+      "README.md",
+      "cdk*.json",
+      "requirements*.txt",
+      "**/__pycache__",
+      "**/.venv",
+      "tests"
+    ]
+  }
+}

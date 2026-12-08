@@ -1,0 +1,6 @@
+# NOTE: aws-cdk.aws-lambda-python-alpha's version must exactly match aws-cdk-lib's version
+# (e.g. aws-cdk-lib==2.170.0 needs aws-cdk.aws-lambda-python-alpha==2.170.0a0). Pin both together
+# once installed; left unpinned here since the current latest isn't known at scaffold time.
+aws-cdk-lib
+constructs>=10.0.0,<11.0.0
+aws-cdk.aws-lambda-python-alpha
