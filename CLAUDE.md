@@ -95,8 +95,11 @@ the old system (a short pilot overlap is planned, not permanent), compliance/ret
 ## Tech conventions
 - `infra/` and `app/` are separate Python environments — `infra`'s CDK deps never get bundled into the
   Lambda; `app`'s runtime deps never pollute the CDK synth environment.
-- Lambda bundling via `aws_cdk.aws_lambda_python_alpha`'s `PythonFunction` (the Python equivalent of CDK's
-  `NodejsFunction`) — don't hand-roll zip packaging.
+- Lambda packaging is split: runtime dependencies go in a `PythonLayerVersion` built from `app/layer/`
+  (a folder containing **only** `requirements.txt` — add runtime deps there, not to `app/requirements.txt`,
+  which just includes it), and the function code is the plain `app/` source via `Code.from_asset`. This
+  way Docker/pip only run when dependencies change, never on a code-only deploy. Don't hand-roll zip
+  packaging, and don't put anything else in `app/layer/` (it would change the layer's hash).
 - One Lambda for the whole API (a "Lambdalith" via Mangum), not one Lambda per route.
 - API Gateway **HTTP API**, not REST API — cheaper, and its built-in JWT authorizer validates Cognito
   tokens without a custom Lambda authorizer.

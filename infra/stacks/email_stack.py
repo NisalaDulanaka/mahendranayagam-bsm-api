@@ -13,9 +13,15 @@ from aws_cdk import Stack
 from aws_cdk import aws_ses as ses
 from constructs import Construct
 
+from environments import Environment
+
 
 class EmailStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, *, stage: str, **kwargs) -> None:
+    # deploy_env is unused for now — an SES email identity's "name" is the address itself, so there's
+    # nothing to suffix. Kept for a uniform stack signature (and for a domain identity / config set later).
+    def __init__(
+        self, scope: Construct, construct_id: str, *, deploy_env: Environment, **kwargs
+    ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         sender_email = self.node.try_get_context("sesIdentity") or "placeholder@example.com"

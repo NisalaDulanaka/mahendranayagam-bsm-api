@@ -36,7 +36,7 @@ cd ..\app
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
-$env:LOCAL_AUTH_BYPASS="1"; $env:TABLE_OUTLETS="bsm-dev-outlets"  # see app/auth.py
+$env:LOCAL_AUTH_BYPASS="1"; $env:TABLE_OUTLETS="bsm-outlets-dev"  # see app/auth.py
 uvicorn main:app --reload
 
 # Tests (from app/, with the same venv active)

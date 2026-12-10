@@ -9,15 +9,19 @@ from aws_cdk import RemovalPolicy, Stack
 from aws_cdk import aws_cognito as cognito
 from constructs import Construct
 
+from environments import Environment
+
 
 class AuthStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, *, stage: str, **kwargs) -> None:
+    def __init__(
+        self, scope: Construct, construct_id: str, *, deploy_env: Environment, **kwargs
+    ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         self.user_pool = cognito.UserPool(
             self,
             "UserPool",
-            user_pool_name=f"bsm-{stage}-users",
+            user_pool_name=deploy_env.resource_name("users"),
             self_sign_up_enabled=False,  # accounts are created by an administrator, not self-service
             sign_in_aliases=cognito.SignInAliases(email=True, username=False),
             standard_attributes=cognito.StandardAttributes(
@@ -36,12 +40,14 @@ class AuthStack(Stack):
                 require_symbols=False,
             ),
             account_recovery=cognito.AccountRecovery.EMAIL_ONLY,
-            removal_policy=RemovalPolicy.RETAIN if stage == "prod" else RemovalPolicy.DESTROY,
+            removal_policy=(
+                RemovalPolicy.RETAIN if deploy_env.retain_data else RemovalPolicy.DESTROY
+            ),
         )
 
         self.user_pool_client = self.user_pool.add_client(
             "WebClient",
-            user_pool_client_name=f"bsm-{stage}-web",
+            user_pool_client_name=deploy_env.resource_name("web"),
             auth_flows=cognito.AuthFlow(
                 user_srp=True,  # used by the frontend SDK
                 user_password=True,  # convenient for CLI/test scripts (Phase 2's verification step)

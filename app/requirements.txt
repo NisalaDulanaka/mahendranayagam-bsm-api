@@ -1,4 +1,1 @@
-fastapi
-mangum
-boto3
-pydantic
+-r layer/requirements.txt

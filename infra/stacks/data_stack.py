@@ -13,18 +13,22 @@ from aws_cdk import RemovalPolicy, Stack
 from aws_cdk import aws_dynamodb as dynamodb
 from constructs import Construct
 
+from environments import Environment
+
 
 class DataStack(Stack):
-    def __init__(self, scope: Construct, construct_id: str, *, stage: str, **kwargs) -> None:
+    def __init__(
+        self, scope: Construct, construct_id: str, *, deploy_env: Environment, **kwargs
+    ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        removal_policy = RemovalPolicy.RETAIN if stage == "prod" else RemovalPolicy.DESTROY
+        removal_policy = RemovalPolicy.RETAIN if deploy_env.retain_data else RemovalPolicy.DESTROY
 
         def table(name: str, partition_key: str, sort_key: str | None = None) -> dynamodb.Table:
             return dynamodb.Table(
                 self,
                 name,
-                table_name=f"bsm-{stage}-{name.lower()}",
+                table_name=deploy_env.resource_name(name.lower()),
                 partition_key=dynamodb.Attribute(name=partition_key, type=dynamodb.AttributeType.STRING),
                 sort_key=(
                     dynamodb.Attribute(name=sort_key, type=dynamodb.AttributeType.STRING)
