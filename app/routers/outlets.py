@@ -1,53 +1,41 @@
-"""Outlet management (PDF §3.4 — administrator-only for both create and edit, always).
+"""Outlet management routes.
 
 This is the Phase 1/3 "hello world" route proving the full stack end to end: Cognito-authenticated
-request -> API Gateway JWT authorizer -> Lambda -> FastAPI -> DynamoDB. Later modules (Items, Purchases,
-...) follow the same repository -> router -> `require(...)` pattern established here.
+request -> API Gateway JWT authorizer -> Lambda -> FastAPI -> service -> repository -> DynamoDB.
+Later modules (Items, Purchases, ...) follow the same router -> service -> repository pattern
+established here (see CLAUDE.md). Routers stay thin: no business logic, no repository calls directly —
+only request/response wiring and the permission dependency.
 """
 
-import uuid
-
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
 
-from auth import CurrentUser
-from permissions import require
-from repositories.outlets import OutletsRepository
+from services.auth.service import require
+from services.auth.types import CurrentUser
+from services.outlets.service import OutletsService
+from services.outlets.types import OutletCreate, OutletOut
 
 router = APIRouter(prefix="/outlets", tags=["outlets"])
 
 
-class OutletOut(BaseModel):
-    outletId: str
-    name: str
-    active: bool
-
-
-class OutletCreate(BaseModel):
-    name: str
-
-
-def get_repository() -> OutletsRepository:
-    return OutletsRepository()
+def get_service() -> OutletsService:
+    return OutletsService()
 
 
 @router.get("", response_model=list[OutletOut])
 def list_outlets(
-    repo: OutletsRepository = Depends(get_repository),
+    service: OutletsService = Depends(get_service),
     _user: CurrentUser = Depends(require("outlet_mgmt", "create")),
     # NOTE: listing outlets is read-only and arguably shouldn't require admin — loosen this once
-    # a dedicated "view" action exists in permissions.py. Left admin-only for now to keep the
-    # Phase 1 skeleton's permission surface minimal and obviously correct.
+    # a dedicated "view" action exists in services/auth/types.py. Left admin-only for now to keep
+    # the Phase 1 skeleton's permission surface minimal and obviously correct.
 ) -> list[dict]:
-    return repo.list_all()
+    return service.list_outlets()
 
 
 @router.post("", response_model=OutletOut, status_code=201)
 def create_outlet(
     body: OutletCreate,
-    repo: OutletsRepository = Depends(get_repository),
+    service: OutletsService = Depends(get_service),
     _user: CurrentUser = Depends(require("outlet_mgmt", "create")),
 ) -> dict:
-    outlet_id = str(uuid.uuid4())
-    return repo.create(outlet_id=outlet_id, name=body.name)
-    # TODO (Phase 5): write an AuditLog entry for this create (PDF §10.1) once that repository exists.
+    return service.create_outlet(body)

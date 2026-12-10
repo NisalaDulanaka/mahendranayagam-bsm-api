@@ -6,6 +6,10 @@ system for **three licensed liquor outlets** under one ownership. AWS, serverles
 infra, FastAPI (Python) for the application, deployed as a single Lambda behind API Gateway. DynamoDB for
 data — multiple tables, not single-table design.
 
+**Working inside `app/`?** Read [`app/CLAUDE.md`](app/CLAUDE.md) first — it governs the FastAPI
+application's code organization (the router → service → repository layering, where types/schemas and
+utils live, import conventions). This file covers business rules; that one covers where code goes.
+
 **The authoritative requirements document is
 [`docs/Bar-Stock-Management-System-Requirements.pdf`](docs/Bar-Stock-Management-System-Requirements.pdf)**
 (13 sections, signed-off for Phase 1). Section numbers below (`§x.y`) refer to it. When a requirement is
